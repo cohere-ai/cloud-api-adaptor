@@ -1,14 +1,15 @@
 ---
 # Publish semver-tagged Cohere-fork release artifacts to GHCR.
 #
-# Triggered by GitHub Releases targeting the `cohere` branch. The release tag
-# becomes the image/chart tag verbatim, with one normalisation: a leading "v"
-# is stripped for the chart (Helm/OCI requires SemVer with no prefix).
+# Triggered by GitHub Releases targeting a `cohere-v*` version branch (or the
+# legacy `cohere` branch). The release tag becomes the image/chart tag verbatim,
+# with one normalisation: a leading "v" is stripped for the chart (Helm/OCI
+# requires SemVer with no prefix).
 #
 # Release process:
 #   1. Bump src/cloud-api-adaptor/install/charts/peerpods/Chart.yaml `version`
-#      to the new SemVer (e.g. 0.1.4-cohere.2). Merge to cohere.
-#   2. Create a GitHub Release on the cohere branch with tag `v0.1.4-cohere.2`
+#      to the new SemVer (e.g. 0.1.4-cohere.2). Merge to the version branch.
+#   2. Create a GitHub Release on that branch with tag `v0.1.4-cohere.2`
 #      (or `0.1.4-cohere.2` — both work). Publishing the release fires this.
 #
 # Tags produced (release `v0.1.4-cohere.2`):
@@ -31,7 +32,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to (re)publish (e.g. v0.1.4-cohere.2). Must already exist as a git tag on cohere.'
+        description: 'Release tag to (re)publish (e.g. v0.1.4-cohere.2). Must already exist as a git tag.'
         required: true
         type: string
 
@@ -48,10 +49,11 @@ jobs:
   tags:
     name: Compute tags
     runs-on: ubuntu-24.04
-    # Only fire for releases cut from the cohere branch. Manual dispatch always runs.
+    # Only fire for releases cut from a Cohere branch. Manual dispatch always runs.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.event.release.target_commitish == 'cohere'
+      github.event.release.target_commitish == 'cohere' ||
+      startsWith(github.event.release.target_commitish, 'cohere-v')
     outputs:
       git_ref: ${{ steps.t.outputs.git_ref }}
       image_tag: ${{ steps.t.outputs.image_tag }}
