@@ -3,7 +3,7 @@ name: Build PodVM Image (Cohere)
 on:
   push:
     tags: ["podvm-v*"]
-    branches: ["cohere"]
+    branches: ["cohere", "cohere-v*"]
   workflow_dispatch:
     inputs:
       distro:
@@ -97,7 +97,7 @@ jobs:
               # Tag podvm-v0.2.0-cohere.7 → disc 0-2-0-cohere-7 (dots to dashes,
               # no extra "v"). GCE names allow [a-z0-9-], 63 chars max.
               v="${GITHUB_REF#refs/tags/podvm-v}"; disc="${v//./-}" ;;
-            refs/heads/cohere)
+            refs/heads/cohere|refs/heads/cohere-v*)
               class=cohere; ttl=90d
               disc="$(date -u +%Y%m%d)-$sha" ;;
             *)

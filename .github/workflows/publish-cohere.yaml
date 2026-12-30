@@ -1,5 +1,5 @@
 ---
-# Publish Cohere-fork artifacts to GHCR on every push to `cohere`.
+# Publish Cohere-fork artifacts to GHCR on every push to `cohere-v*` (or `cohere`).
 #
 # Builds the *release* CAA image only (no libvirt); upstream's reusable
 # caa_build_and_push.yaml has a hardcoded matrix that builds dev+release in
@@ -27,7 +27,7 @@ name: Publish (cohere)
 
 on:
   push:
-    branches: [cohere]
+    branches: [cohere, 'cohere-v*']
   workflow_dispatch:
 
 concurrency:
